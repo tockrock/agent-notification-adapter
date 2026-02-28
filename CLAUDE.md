@@ -39,7 +39,14 @@ The tool acts as a hook/notification receiver for three AI agent CLIs. Each CLI 
 | Gemini CLI | JSON on **stdin** | `event_type` |
 | Codex CLI | JSON as **positional argument** | `type` |
 
-The tool reads whichever input is present, pretty-prints the JSON with a header (agent name + timestamp + event type), and optionally appends to a log file.
+The tool reads whichever input is present and pretty-prints the JSON with a header (agent name + timestamp + event type).
+
+**Output routing:**
+- **stderr** — formatted output, visible in a terminal without interfering with hook processing
+- **stdout** — intentionally silent; hooks treat empty stdout as "proceed" (Gemini requires stdout to be valid JSON)
+- **`~/.agent-notifications.log`** — default log file, always written unless `--no-file` is passed
+
+CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging).
 
 ## Hook Configuration
 
@@ -71,7 +78,7 @@ notify = ["/path/to/.build/release/agent-notification-adapter", "--agent", "code
 ## Manual Testing
 
 ```bash
-# Claude Code / Gemini mode (stdin)
+# Claude Code / Gemini mode (stdin) — output on stderr, logged to ~/.agent-notifications.log
 echo '{"hook_event_name":"PreToolUse","session_id":"abc","tool_name":"Bash"}' \
   | .build/release/agent-notification-adapter --agent claude
 
@@ -79,7 +86,15 @@ echo '{"hook_event_name":"PreToolUse","session_id":"abc","tool_name":"Bash"}' \
 .build/release/agent-notification-adapter --agent codex \
   '{"type":"agent-turn-complete","thread-id":"t1","last-assistant-message":"done"}'
 
-# With log file
+# Override log path
 echo '{"event_type":"AfterTool"}' \
   | .build/release/agent-notification-adapter --agent gemini --log /tmp/notifications.log
+
+# Disable log file entirely
+echo '{"hook_event_name":"Stop"}' \
+  | .build/release/agent-notification-adapter --agent claude --no-file
+
+# Verify stdout is silent (hooks see empty output)
+stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent test 2>/dev/null)
+echo "stdout: '${stdout}'"  # should print: stdout: ''
 ```

@@ -11,11 +11,18 @@ struct AgentNotificationAdapter: ParsableCommand {
     @Option(name: .shortAndLong, help: "Agent name tag (e.g. claude, codex, gemini)")
     var agent: String = "unknown"
 
-    @Option(name: .shortAndLong, help: "File path to append log output")
+    @Option(name: .shortAndLong, help: "File path to append log output (default: ~/.agent-notifications.log)")
     var log: String?
+
+    @Flag(name: .long, help: "Disable writing to the log file")
+    var noFile: Bool = false
 
     @Argument(help: "JSON payload (if omitted, reads from stdin — used by Claude Code and Gemini CLI)")
     var json: String?
+
+    private var resolvedLogPath: String {
+        log ?? (FileManager.default.homeDirectoryForCurrentUser.path + "/.agent-notifications.log")
+    }
 
     mutating func run() throws {
         let raw: String
@@ -28,11 +35,17 @@ struct AgentNotificationAdapter: ParsableCommand {
         }
 
         let output = format(raw: raw)
-        print(output)
 
-        if let logPath = log {
-            appendToFile(content: output + "\n", path: logPath)
+        // Write to stderr so it's visible in a terminal without interfering with
+        // hook stdout parsing (Gemini requires stdout to be valid JSON only)
+        fputs(output + "\n", stderr)
+
+        // Always write to the log file unless explicitly disabled
+        if !noFile {
+            appendToFile(content: output + "\n", path: resolvedLogPath)
         }
+
+        // stdout is intentionally silent — hooks treat empty stdout as "proceed"
     }
 
     private func readStdin() -> String {
