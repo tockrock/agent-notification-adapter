@@ -38,6 +38,8 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         }
 
         let payload = makePayload(agent: agent, from: parseJSON(from: raw) ?? [:])
+        guard !payload.isIdle else { return }
+
         let output = format(raw: raw, eventKey: payload.eventKey)
 
         // Write to stderr so it's visible in a terminal without interfering with

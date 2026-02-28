@@ -7,6 +7,11 @@ protocol AgentPayload {
     var notificationMessage: String? { get }
     var sessionId: String? { get }
     var cwd: String? { get }
+    var isIdle: Bool { get }
+}
+
+extension AgentPayload {
+    var isIdle: Bool { false }
 }
 
 // MARK: - Per-agent implementations
@@ -16,6 +21,7 @@ struct ClaudePayload: AgentPayload {
     let notificationMessage: String?
     let sessionId: String?
     let cwd: String?
+    let isIdle: Bool
 
     init(_ dict: [String: Any]) {
         eventKey            = dict["hook_event_name"] as? String ?? ""
@@ -23,6 +29,7 @@ struct ClaudePayload: AgentPayload {
                            ?? dict["message"] as? String
         sessionId           = dict["session_id"] as? String
         cwd                 = dict["cwd"] as? String
+        isIdle              = dict["notification_type"] as? String == "idle_prompt"
     }
 }
 
