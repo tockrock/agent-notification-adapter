@@ -14,11 +14,13 @@ Small Swift CLI that receives hook/notification JSON from AI agent CLIs, pretty-
 - Writes formatted output to `stderr`
 - Keeps `stdout` empty (safer for hook systems expecting structured stdout)
 - Appends logs to `~/.agent-notifications.log` by default
+- Sends a macOS notification via `terminal-notifier` (on by default)
 
 ## Requirements
 
 - macOS 13+
-- Swift 5.9+
+- Swift 6.1+
+- [`terminal-notifier`](https://github.com/julienXX/terminal-notifier) on `PATH` (e.g. `brew install terminal-notifier`)
 
 ## Build
 
@@ -35,7 +37,7 @@ Binary path:
 ## CLI Usage
 
 ```bash
-agent-notification-adapter [--agent <name>] [--log <path>] [--no-file] [json]
+agent-notification-adapter [--agent <name>] [--log <path>] [--no-file] [--no-notify] [json]
 ```
 
 Options:
@@ -43,6 +45,7 @@ Options:
 - `--agent`, `-a`: agent label in output (default: `unknown`)
 - `--log`, `-l`: log file path (default: `~/.agent-notifications.log`)
 - `--no-file`: disable file logging
+- `--no-notify`: disable macOS notification via `terminal-notifier`
 - `json` argument: raw JSON payload (if omitted, reads from `stdin`)
 
 ## Examples
@@ -73,6 +76,13 @@ Disable file logging:
 ```bash
 echo '{"hook_event_name":"Stop"}' \
   | .build/release/agent-notification-adapter --agent claude --no-file
+```
+
+Disable macOS notification:
+
+```bash
+echo '{"hook_event_name":"Stop"}' \
+  | .build/release/agent-notification-adapter --agent claude --no-notify
 ```
 
 ## Hook Configuration
@@ -139,3 +149,4 @@ notify = ["/ABS/PATH/.build/release/agent-notification-adapter", "--agent", "cod
 
 - If input JSON cannot be parsed, the raw payload is still included with a `[PARSE ERROR]` marker.
 - Log writes are append-only.
+- `terminal-notifier` is looked up via `PATH`. Hooks may run with a minimal environment, so ensure `PATH` includes the Homebrew bin directory (e.g. `/opt/homebrew/bin`) or install `terminal-notifier` system-wide.

@@ -27,7 +27,7 @@ Package.swift
 Sources/AgentNotificationAdapter/main.swift   ← entire implementation
 ```
 
-**Dependency**: `swift-argument-parser` (Apple) for CLI argument handling.
+**Dependencies**: `swift-argument-parser` (Apple) for CLI argument handling; `swift-subprocess` (swiftlang) for spawning `terminal-notifier`.
 
 ## How It Works
 
@@ -45,8 +45,9 @@ The tool reads whichever input is present and pretty-prints the JSON with a head
 - **stderr** — formatted output, visible in a terminal without interfering with hook processing
 - **stdout** — intentionally silent; hooks treat empty stdout as "proceed" (Gemini requires stdout to be valid JSON)
 - **`~/.agent-notifications.log`** — default log file, always written unless `--no-file` is passed
+- **macOS notification** — sent via `terminal-notifier` (on by default, disable with `--no-notify`)
 
-CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging).
+CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification).
 
 ## Hook Configuration
 
@@ -114,6 +115,10 @@ echo '{"event_type":"AfterTool"}' \
 # Disable log file entirely
 echo '{"hook_event_name":"Stop"}' \
   | .build/release/agent-notification-adapter --agent claude --no-file
+
+# Disable macOS notification
+echo '{"hook_event_name":"Stop"}' \
+  | .build/release/agent-notification-adapter --agent claude --no-notify
 
 # Verify stdout is silent (hooks see empty output)
 stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent test 2>/dev/null)
