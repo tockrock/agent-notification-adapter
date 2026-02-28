@@ -45,7 +45,10 @@ The tool reads whichever input is present and pretty-prints the JSON with a head
 - **stderr** — formatted output, visible in a terminal without interfering with hook processing
 - **stdout** — intentionally silent; hooks treat empty stdout as "proceed" (Gemini requires stdout to be valid JSON)
 - **`~/.agent-notifications.log`** — default log file, always written unless `--no-file` is passed
-- **macOS notification** — sent via `terminal-notifier` (on by default, disable with `--no-notify`)
+- **macOS notification** — sent via `terminal-notifier` (on by default, disable with `--no-notify`):
+  - Title: `agent — project` (last component of `cwd`)
+  - Message: `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
+  - Group: `session_id` / `thread-id` — replaces previous notification for the same session
 
 CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification).
 
@@ -100,16 +103,20 @@ notify = ["/path/to/.build/release/agent-notification-adapter", "--agent", "code
 ## Manual Testing
 
 ```bash
-# Claude Code / Gemini mode (stdin) — output on stderr, logged to ~/.agent-notifications.log
-echo '{"hook_event_name":"PreToolUse","session_id":"abc","tool_name":"Bash"}' \
+# Claude Code Notification hook — triggers a notification with message and project name
+echo '{"hook_event_name":"Notification","session_id":"abc","cwd":"/Users/me/my-project","message":"Task complete"}' \
   | .build/release/agent-notification-adapter --agent claude
 
-# Codex mode (positional argument)
+# Gemini AfterAgent hook — uses prompt_response as the notification message
+echo '{"event_type":"AfterAgent","session_id":"xyz","cwd":"/Users/me/my-project","prompt_response":"Done! Here is your result."}' \
+  | .build/release/agent-notification-adapter --agent gemini
+
+# Codex mode (positional argument) — uses last-assistant-message
 .build/release/agent-notification-adapter --agent codex \
-  '{"type":"agent-turn-complete","thread-id":"t1","last-assistant-message":"done"}'
+  '{"type":"agent-turn-complete","thread-id":"t1","cwd":"/Users/me/my-project","last-assistant-message":"done"}'
 
 # Override log path
-echo '{"event_type":"AfterTool"}' \
+echo '{"event_type":"AfterAgent"}' \
   | .build/release/agent-notification-adapter --agent gemini --log /tmp/notifications.log
 
 # Disable log file entirely

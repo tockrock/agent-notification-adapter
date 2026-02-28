@@ -14,7 +14,10 @@ Small Swift CLI that receives hook/notification JSON from AI agent CLIs, pretty-
 - Writes formatted output to `stderr`
 - Keeps `stdout` empty (safer for hook systems expecting structured stdout)
 - Appends logs to `~/.agent-notifications.log` by default
-- Sends a macOS notification via `terminal-notifier` (on by default)
+- Sends a macOS notification via `terminal-notifier` (on by default):
+  - **Title**: `agent — project` (project derived from `cwd`)
+  - **Message**: agent content (`message`, `prompt_response`, or `last-assistant-message`) or event key as fallback
+  - **Group**: session ID, so each session's notification replaces the previous one
 
 ## Requirements
 
