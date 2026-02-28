@@ -1,22 +1,95 @@
 import Foundation
 
-extension AgentNotificationAdapter {
-    func parsePayload(from raw: String) -> [String: Any]? {
-        guard
-            let data = raw.data(using: .utf8),
-            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return nil }
-        return obj
-    }
+// MARK: - Protocol
 
-    func extractEventKey(from payload: [String: Any]?) -> String {
-        guard let obj = payload else { return "" }
-        // Each CLI uses a different field name for the event type
-        return obj["hook_event_name"] as? String   // Claude Code
-            ?? obj["event_type"] as? String        // Gemini CLI (standard hooks)
-            ?? obj["event"] as? String             // Gemini CLI (standard hooks fallback)
-            ?? obj["notification_type"] as? String // Gemini CLI (Notification hook)
-            ?? obj["type"] as? String              // Codex CLI
-            ?? ""
+protocol AgentPayload {
+    var eventKey: String { get }
+    var notificationMessage: String? { get }
+    var sessionId: String? { get }
+    var cwd: String? { get }
+}
+
+// MARK: - Per-agent implementations
+
+struct ClaudePayload: AgentPayload {
+    let eventKey: String
+    let notificationMessage: String?
+    let sessionId: String?
+    let cwd: String?
+
+    init(_ dict: [String: Any]) {
+        eventKey            = dict["hook_event_name"] as? String ?? ""
+        notificationMessage = dict["last_assistant_message"] as? String
+                           ?? dict["message"] as? String
+        sessionId           = dict["session_id"] as? String
+        cwd                 = dict["cwd"] as? String
+    }
+}
+
+struct GeminiPayload: AgentPayload {
+    let eventKey: String
+    let notificationMessage: String?
+    let sessionId: String?
+    let cwd: String?
+
+    init(_ dict: [String: Any]) {
+        eventKey            = dict["event_type"] as? String
+                           ?? dict["event"] as? String
+                           ?? dict["notification_type"] as? String
+                           ?? ""
+        notificationMessage = dict["message"] as? String
+                           ?? dict["prompt_response"] as? String
+        sessionId           = dict["session_id"] as? String
+        cwd                 = dict["cwd"] as? String
+    }
+}
+
+struct CodexPayload: AgentPayload {
+    let eventKey: String
+    let notificationMessage: String?
+    let sessionId: String?
+    let cwd: String?
+
+    init(_ dict: [String: Any]) {
+        eventKey            = dict["type"] as? String ?? ""
+        notificationMessage = dict["last-assistant-message"] as? String
+        sessionId           = dict["thread-id"] as? String
+        cwd                 = dict["cwd"] as? String
+    }
+}
+
+struct UnknownAgentPayload: AgentPayload {
+    let eventKey: String
+    let notificationMessage: String? = nil
+    let sessionId: String? = nil
+    let cwd: String?
+
+    init(_ dict: [String: Any]) {
+        eventKey = dict["hook_event_name"] as? String
+                ?? dict["event_type"] as? String
+                ?? dict["event"] as? String
+                ?? dict["notification_type"] as? String
+                ?? dict["type"] as? String
+                ?? ""
+        cwd      = dict["cwd"] as? String
+    }
+}
+
+// MARK: - Factory
+
+func parseJSON(from raw: String) -> [String: Any]? {
+    guard
+        let data = raw.data(using: .utf8),
+        let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    else { return nil }
+    return obj
+}
+
+func makePayload(agent: String, from dict: [String: Any]) -> any AgentPayload {
+    switch agent.lowercased() {
+    case "claude": return ClaudePayload(dict)
+    case "gemini": return GeminiPayload(dict)
+    case "codex":  return CodexPayload(dict)
+    default:       return UnknownAgentPayload(dict)
     }
 }

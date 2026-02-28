@@ -6,22 +6,13 @@ struct TerminalNotification {
     let message: String
     let group: String?
 
-    init(agent: String, eventKey: String, payload: [String: Any]) {
-        // Title: agent + project directory name derived from cwd
-        let cwd = payload["cwd"] as? String ?? ""
+    init(agent: String, payload: any AgentPayload) {
+        let cwd = payload.cwd ?? ""
         let project = cwd.isEmpty ? "" : URL(fileURLWithPath: cwd).lastPathComponent
-        title = project.isEmpty ? agent : "\(agent) — \(project)"
-
-        // Message: prefer the agent's human-readable content over the event key
-        message = payload["last_assistant_message"] as? String // Claude Code Stop
-            ?? payload["message"] as? String                   // Claude Code Notification / Gemini Notification
-            ?? payload["prompt_response"] as? String           // Gemini AfterAgent
-            ?? payload["last-assistant-message"] as? String    // Codex CLI
-            ?? (eventKey.isEmpty ? "event received" : eventKey) // fallback
-
-        // Session ID → -group so a new notification replaces the previous one
-        group = payload["session_id"] as? String               // Claude Code / Gemini
-            ?? payload["thread-id"] as? String                 // Codex CLI
+        title   = project.isEmpty ? agent : "\(agent) — \(project)"
+        message = payload.notificationMessage
+               ?? (payload.eventKey.isEmpty ? "event received" : payload.eventKey)
+        group   = payload.sessionId
     }
 
     func send() async throws {
@@ -39,7 +30,7 @@ struct TerminalNotification {
 }
 
 extension AgentNotificationAdapter {
-    func sendNotification(eventKey: String, payload: [String: Any]) async throws {
-        try await TerminalNotification(agent: agent, eventKey: eventKey, payload: payload).send()
+    func sendNotification(payload: any AgentPayload) async throws {
+        try await TerminalNotification(agent: agent, payload: payload).send()
     }
 }

@@ -37,9 +37,8 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
             raw = readStdin()
         }
 
-        let payload = parsePayload(from: raw)
-        let eventKey = extractEventKey(from: payload)
-        let output = format(raw: raw, eventKey: eventKey)
+        let payload = makePayload(agent: agent, from: parseJSON(from: raw) ?? [:])
+        let output = format(raw: raw, eventKey: payload.eventKey)
 
         // Write to stderr so it's visible in a terminal without interfering with
         // hook stdout parsing (Gemini requires stdout to be valid JSON only)
@@ -51,7 +50,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         }
 
         if notify {
-            try await sendNotification(eventKey: eventKey, payload: payload ?? [:])
+            try await sendNotification(payload: payload)
         }
 
         // stdout is intentionally silent — hooks treat empty stdout as "proceed"
