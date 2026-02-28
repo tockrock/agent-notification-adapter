@@ -38,7 +38,8 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
             raw = readStdin()
         }
 
-        let eventKey = extractEventKey(from: raw)
+        let payload = parsePayload(from: raw)
+        let eventKey = extractEventKey(from: payload)
         let output = format(raw: raw, eventKey: eventKey)
 
         // Write to stderr so it's visible in a terminal without interfering with
@@ -51,7 +52,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         }
 
         if notify {
-            try await sendNotification(eventKey: eventKey)
+            try await sendNotification(eventKey: eventKey, payload: payload ?? [:])
         }
 
         // stdout is intentionally silent — hooks treat empty stdout as "proceed"
@@ -65,11 +66,16 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         return lines.joined()
     }
 
-    private func extractEventKey(from raw: String) -> String {
+    private func parsePayload(from raw: String) -> [String: Any]? {
         guard
             let data = raw.data(using: .utf8),
             let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return "" }
+        else { return nil }
+        return obj
+    }
+
+    private func extractEventKey(from payload: [String: Any]?) -> String {
+        guard let obj = payload else { return "" }
         // Each CLI uses a different field name for the event type
         return obj["hook_event_name"] as? String   // Claude Code
             ?? obj["event_type"] as? String        // Gemini CLI (standard hooks)
@@ -95,11 +101,30 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         """
     }
 
-    private func sendNotification(eventKey: String) async throws {
-        let message = eventKey.isEmpty ? "event received" : eventKey
+    private func sendNotification(eventKey: String, payload: [String: Any]) async throws {
+        // Title: agent + project directory name derived from cwd
+        let cwd = payload["cwd"] as? String ?? ""
+        let project = cwd.isEmpty ? "" : URL(fileURLWithPath: cwd).lastPathComponent
+        let title = project.isEmpty ? agent : "\(agent) — \(project)"
+
+        // Message: prefer the agent's human-readable content over the event key
+        let message = payload["message"] as? String                // Claude Code Notification / Gemini Notification
+            ?? payload["prompt_response"] as? String               // Gemini AfterAgent
+            ?? payload["last-assistant-message"] as? String        // Codex CLI
+            ?? (eventKey.isEmpty ? "event received" : eventKey)    // fallback
+
+        // Session ID → -group so a new notification replaces the previous one
+        let sessionId = payload["session_id"] as? String           // Claude Code / Gemini
+            ?? payload["thread-id"] as? String                     // Codex CLI
+
+        var args = ["-title", title, "-message", message]
+        if let sessionId {
+            args += ["-group", sessionId]
+        }
+
         _ = try await Subprocess.run(
             .name("terminal-notifier"),
-            arguments: ["-title", agent, "-message", message],
+            arguments: Arguments(args),
             output: .discarded,
             error: .discarded
         )
