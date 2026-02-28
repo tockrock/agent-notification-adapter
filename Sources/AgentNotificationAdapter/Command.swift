@@ -8,8 +8,8 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         abstract: "Receive and display notifications from AI agent CLIs for comparison."
     )
 
-    @Option(name: .shortAndLong, help: "Agent name tag (e.g. claude, codex, gemini)")
-    var agent: String = "unknown"
+    @Option(name: .shortAndLong, help: "Agent name (claude, gemini, codex)")
+    var agent: Agent
 
     @Option(name: .shortAndLong, help: "File path to append log output (default: ~/.agent-notifications.log)")
     var log: String?
@@ -47,7 +47,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
                 do {
                     try await TerminalNotification.remove(group: sessionId)
                 } catch {
-                    fputs("[\(agent)] remove error: \(error)\n", stderr)
+                    fputs("[\(agent.rawValue)] remove error: \(error)\n", stderr)
                 }
             }
             return

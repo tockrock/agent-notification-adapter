@@ -1,4 +1,11 @@
+import ArgumentParser
 import Foundation
+
+// MARK: - Agent enum
+
+enum Agent: String, ExpressibleByArgument, CaseIterable {
+    case claude, gemini, codex
+}
 
 // MARK: - Protocol
 
@@ -65,23 +72,6 @@ struct CodexPayload: AgentPayload {
     }
 }
 
-struct UnknownAgentPayload: AgentPayload {
-    let eventKey: String
-    let notificationMessage: String? = nil
-    let sessionId: String? = nil
-    let cwd: String?
-
-    init(_ dict: [String: Any]) {
-        eventKey = dict["hook_event_name"] as? String
-                ?? dict["event_type"] as? String
-                ?? dict["event"] as? String
-                ?? dict["notification_type"] as? String
-                ?? dict["type"] as? String
-                ?? ""
-        cwd      = dict["cwd"] as? String
-    }
-}
-
 // MARK: - Factory
 
 func parseJSON(from raw: String) -> [String: Any]? {
@@ -92,11 +82,10 @@ func parseJSON(from raw: String) -> [String: Any]? {
     return obj
 }
 
-func makePayload(agent: String, from dict: [String: Any]) -> any AgentPayload {
-    switch agent.lowercased() {
-    case "claude": return ClaudePayload(dict)
-    case "gemini": return GeminiPayload(dict)
-    case "codex":  return CodexPayload(dict)
-    default:       return UnknownAgentPayload(dict)
+func makePayload(agent: Agent, from dict: [String: Any]) -> any AgentPayload {
+    switch agent {
+    case .claude: return ClaudePayload(dict)
+    case .gemini: return GeminiPayload(dict)
+    case .codex:  return CodexPayload(dict)
     }
 }

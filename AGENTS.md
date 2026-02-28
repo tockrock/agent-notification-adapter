@@ -168,6 +168,6 @@ echo '{"event_type":"BeforeAgent","session_id":"xyz"}' \
   | .build/release/agent-notification-adapter --agent gemini --remove
 
 # Verify stdout is silent (hooks see empty output)
-stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent test 2>/dev/null)
+stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent claude 2>/dev/null)
 echo "stdout: '${stdout}'"  # should print: stdout: ''
 ```

@@ -10,7 +10,7 @@ extension AgentNotificationAdapter {
 
         return """
         \(separator)
-        [\(agent)] \(timestamp)\(eventHint)
+        [\(agent.rawValue)] \(timestamp)\(eventHint)
         \(divider)
         \(pretty)
         \(separator)
