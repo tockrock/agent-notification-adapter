@@ -17,6 +17,9 @@ struct AgentNotificationAdapter: ParsableCommand {
     @Flag(name: .long, help: "Disable writing to the log file")
     var noFile: Bool = false
 
+    @Flag(inversion: .prefixedNo, help: "Send macOS notification via terminal-notifier (default: on)")
+    var notify: Bool = true
+
     @Argument(help: "JSON payload (if omitted, reads from stdin — used by Claude Code and Gemini CLI)")
     var json: String?
 
@@ -34,7 +37,8 @@ struct AgentNotificationAdapter: ParsableCommand {
             raw = readStdin()
         }
 
-        let output = format(raw: raw)
+        let eventKey = extractEventKey(from: raw)
+        let output = format(raw: raw, eventKey: eventKey)
 
         // Write to stderr so it's visible in a terminal without interfering with
         // hook stdout parsing (Gemini requires stdout to be valid JSON only)
@@ -43,6 +47,10 @@ struct AgentNotificationAdapter: ParsableCommand {
         // Always write to the log file unless explicitly disabled
         if !noFile {
             appendToFile(content: output + "\n", path: resolvedLogPath)
+        }
+
+        if notify {
+            sendNotification(eventKey: eventKey)
         }
 
         // stdout is intentionally silent — hooks treat empty stdout as "proceed"
@@ -56,26 +64,25 @@ struct AgentNotificationAdapter: ParsableCommand {
         return lines.joined()
     }
 
-    private func format(raw: String) -> String {
+    private func extractEventKey(from raw: String) -> String {
+        guard
+            let data = raw.data(using: .utf8),
+            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return "" }
+        // Each CLI uses a different field name for the event type
+        return obj["hook_event_name"] as? String   // Claude Code
+            ?? obj["event_type"] as? String        // Gemini CLI (standard hooks)
+            ?? obj["event"] as? String             // Gemini CLI (standard hooks fallback)
+            ?? obj["notification_type"] as? String // Gemini CLI (Notification hook)
+            ?? obj["type"] as? String              // Codex CLI
+            ?? ""
+    }
+
+    private func format(raw: String, eventKey: String) -> String {
         let timestamp = ISO8601DateFormatter().string(from: Date())
         let separator = String(repeating: "═", count: 46)
         let divider   = String(repeating: "─", count: 46)
-
-        var eventHint = ""
-        if let data = raw.data(using: .utf8),
-           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            // Each CLI uses a different field name for the event type
-            let eventKey = obj["hook_event_name"] as? String   // Claude Code
-                        ?? obj["event_type"] as? String        // Gemini CLI (standard hooks)
-                        ?? obj["event"] as? String             // Gemini CLI (standard hooks fallback)
-                        ?? obj["notification_type"] as? String // Gemini CLI (Notification hook)
-                        ?? obj["type"] as? String              // Codex CLI
-                        ?? ""
-            if !eventKey.isEmpty {
-                eventHint = "\nevent: \(eventKey)"
-            }
-        }
-
+        let eventHint = eventKey.isEmpty ? "" : "\nevent: \(eventKey)"
         let pretty = prettyPrint(raw) ?? "[PARSE ERROR]\n\(raw)"
 
         return """
@@ -85,6 +92,16 @@ struct AgentNotificationAdapter: ParsableCommand {
         \(pretty)
         \(separator)
         """
+    }
+
+    private func sendNotification(eventKey: String) {
+        let message = eventKey.isEmpty ? "event received" : eventKey
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/local/bin/terminal-notifier")
+        process.arguments = ["-title", agent, "-message", message]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try? process.run()
     }
 
     private func prettyPrint(_ raw: String) -> String? {
