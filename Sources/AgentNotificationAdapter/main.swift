@@ -1,8 +1,10 @@
 import ArgumentParser
 import Foundation
+import Subprocess
+import System
 
 @main
-struct AgentNotificationAdapter: ParsableCommand {
+struct AgentNotificationAdapter: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "agent-notification-adapter",
         abstract: "Receive and display notifications from AI agent CLIs for comparison."
@@ -27,7 +29,7 @@ struct AgentNotificationAdapter: ParsableCommand {
         log ?? (FileManager.default.homeDirectoryForCurrentUser.path + "/.agent-notifications.log")
     }
 
-    mutating func run() throws {
+    mutating func run() async throws {
         let raw: String
         if let json {
             // Codex CLI passes JSON as a command argument
@@ -50,7 +52,7 @@ struct AgentNotificationAdapter: ParsableCommand {
         }
 
         if notify {
-            sendNotification(eventKey: eventKey)
+            try await sendNotification(eventKey: eventKey)
         }
 
         // stdout is intentionally silent — hooks treat empty stdout as "proceed"
@@ -94,14 +96,14 @@ struct AgentNotificationAdapter: ParsableCommand {
         """
     }
 
-    private func sendNotification(eventKey: String) {
+    private func sendNotification(eventKey: String) async throws {
         let message = eventKey.isEmpty ? "event received" : eventKey
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/local/bin/terminal-notifier")
-        process.arguments = ["-title", agent, "-message", message]
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        try? process.run()
+        _ = try await Subprocess.run(
+            .path(FilePath("/usr/local/bin/terminal-notifier")),
+            arguments: ["-title", agent, "-message", message],
+            output: .discarded,
+            error: .discarded
+        )
     }
 
     private func prettyPrint(_ raw: String) -> String? {
