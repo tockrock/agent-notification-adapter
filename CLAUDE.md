@@ -65,7 +65,17 @@ After `swift build -c release`, configure each CLI to call the binary:
 ```json
 {
   "hooks": {
-    "Notification": [{ "hooks": [{ "type": "command", "command": "/path/to/.build/release/agent-notification-adapter --agent gemini" }] }]
+    "Notification": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/.build/release/agent-notification-adapter --agent gemini"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

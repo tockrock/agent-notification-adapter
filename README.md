@@ -98,14 +98,20 @@ Claude Code (`~/.claude/settings.json`):
 }
 ```
 
-Gemini CLI (`.geminicli/settings.json`):
+Gemini CLI (`~/.gemini/settings.json`):
 
 ```json
 {
   "hooks": {
-    "AfterTool": [
+    "Notification": [
       {
-        "command": "/ABS/PATH/.build/release/agent-notification-adapter --agent gemini"
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/ABS/PATH/.build/release/agent-notification-adapter --agent gemini"
+          }
+        ]
       }
     ]
   }
