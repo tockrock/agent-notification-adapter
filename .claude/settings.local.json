@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:geminicli.com)",
+      "WebFetch(domain:developers.openai.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(swift build:*)",
+      "Bash(swift:*)",
+      "Bash(.build/release/agent-notification-adapter:*)"
+    ]
+  }
+}
