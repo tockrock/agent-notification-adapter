@@ -91,7 +91,7 @@ struct AgentNotificationAdapter: ParsableCommand {
             let obj = try? JSONSerialization.jsonObject(with: data),
             let pretty = try? JSONSerialization.data(
                 withJSONObject: obj,
-                options: [.prettyPrinted, .sortedKeys]
+                options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             )
         else { return nil }
         return String(data: pretty, encoding: .utf8)
