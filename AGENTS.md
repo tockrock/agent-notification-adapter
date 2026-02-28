@@ -47,7 +47,7 @@ The tool reads whichever input is present and pretty-prints the JSON with a head
 - **`~/.agent-notifications.log`** — default log file, always written unless `--no-file` is passed
 - **macOS notification** — sent via `terminal-notifier` (on by default, disable with `--no-notify`):
   - Title: `agent — project` (last component of `cwd`)
-  - Message: `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
+  - Message: `last_assistant_message` (Claude Code Stop), `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
   - Group: `session_id` / `thread-id` — replaces previous notification for the same session
 
 CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification).
