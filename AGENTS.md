@@ -20,12 +20,19 @@ swift test --filter <TestName>
 
 ## Architecture
 
-Single-target Swift Package Manager executable with one source file.
+Single-target Swift Package Manager executable.
 
 ```
 Package.swift
-Sources/AgentNotificationAdapter/main.swift   ← entire implementation
+Sources/AgentNotificationAdapter/
+  Command.swift      — @main struct, CLI flags, run()
+  Payload.swift      — parsePayload, extractEventKey
+  Formatting.swift   — format, prettyPrint
+  Notification.swift — TerminalNotification struct + sendNotification
+  IO.swift           — readStdin, appendToFile
 ```
+
+`TerminalNotification` encapsulates the title, message, and group derived from the hook payload, and exposes a `send()` method that invokes `terminal-notifier` via `swift-subprocess`.
 
 **Dependencies**: `swift-argument-parser` (Apple) for CLI argument handling; `swift-subprocess` (swiftlang) for spawning `terminal-notifier`.
 
@@ -103,7 +110,11 @@ notify = ["/path/to/.build/release/agent-notification-adapter", "--agent", "code
 ## Manual Testing
 
 ```bash
-# Claude Code Notification hook — triggers a notification with message and project name
+# Claude Code Stop hook — uses last_assistant_message
+echo '{"hook_event_name":"Stop","session_id":"abc","cwd":"/Users/me/my-project","last_assistant_message":"All done."}' \
+  | .build/release/agent-notification-adapter --agent claude
+
+# Claude Code Notification hook — uses message field
 echo '{"hook_event_name":"Notification","session_id":"abc","cwd":"/Users/me/my-project","message":"Task complete"}' \
   | .build/release/agent-notification-adapter --agent claude
 
