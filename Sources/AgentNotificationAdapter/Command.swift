@@ -44,7 +44,11 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
 
         if remove {
             if let sessionId = payload.sessionId {
-                try await TerminalNotification.remove(group: sessionId)
+                do {
+                    try await TerminalNotification.remove(group: sessionId)
+                } catch {
+                    fputs("[\(agent)] remove error: \(error)\n", stderr)
+                }
             }
             return
         }
