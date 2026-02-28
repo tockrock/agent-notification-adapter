@@ -1,7 +1,6 @@
 import ArgumentParser
 import Foundation
 import Subprocess
-import System
 
 @main
 struct AgentNotificationAdapter: AsyncParsableCommand {
@@ -99,7 +98,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
     private func sendNotification(eventKey: String) async throws {
         let message = eventKey.isEmpty ? "event received" : eventKey
         _ = try await Subprocess.run(
-            .path(FilePath("/usr/local/bin/terminal-notifier")),
+            .name("terminal-notifier"),
             arguments: ["-title", agent, "-message", message],
             output: .discarded,
             error: .discarded
