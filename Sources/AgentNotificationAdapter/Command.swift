@@ -63,7 +63,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         }
 
         if notify {
-            try await sendNotification(payload: payload)
+            await sendNotification(payload: payload)
         }
 
         // stdout is intentionally silent — hooks treat empty stdout as "proceed"

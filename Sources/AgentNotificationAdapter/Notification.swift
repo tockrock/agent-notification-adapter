@@ -39,7 +39,11 @@ struct TerminalNotification {
 }
 
 extension AgentNotificationAdapter {
-    func sendNotification(payload: any AgentPayload) async throws {
-        try await TerminalNotification(agent: agent, payload: payload).send()
+    func sendNotification(payload: any AgentPayload) async {
+        do {
+            try await TerminalNotification(agent: agent, payload: payload).send()
+        } catch {
+            fputs("[\(agent)] notification error: \(error)\n", stderr)
+        }
     }
 }
