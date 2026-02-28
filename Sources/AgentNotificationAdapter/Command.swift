@@ -20,6 +20,9 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
     @Flag(inversion: .prefixedNo, help: "Send macOS notification via terminal-notifier (default: on)")
     var notify: Bool = true
 
+    @Flag(name: .long, help: "Remove existing notification for this session instead of posting one")
+    var remove: Bool = false
+
     @Argument(help: "JSON payload (if omitted, reads from stdin — used by Claude Code and Gemini CLI)")
     var json: String?
 
@@ -38,6 +41,14 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
         }
 
         let payload = makePayload(agent: agent, from: parseJSON(from: raw) ?? [:])
+
+        if remove {
+            if let sessionId = payload.sessionId {
+                try await TerminalNotification.remove(group: sessionId)
+            }
+            return
+        }
+
         guard !payload.isIdle else { return }
 
         let output = format(raw: raw, eventKey: payload.eventKey)

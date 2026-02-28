@@ -15,6 +15,15 @@ struct TerminalNotification {
         group   = payload.sessionId
     }
 
+    static func remove(group: String) async throws {
+        _ = try await Subprocess.run(
+            .name("terminal-notifier"),
+            arguments: Arguments(["-remove", group]),
+            output: .discarded,
+            error: .discarded
+        )
+    }
+
     func send() async throws {
         var args = ["-title", title, "-message", message]
         if let group {
