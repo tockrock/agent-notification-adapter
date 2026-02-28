@@ -75,6 +75,17 @@ After `swift build -c release`, configure each CLI to call the binary:
           }
         ]
       }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/.build/release/agent-notification-adapter --agent gemini"
+          }
+        ]
+      }
     ]
   }
 }

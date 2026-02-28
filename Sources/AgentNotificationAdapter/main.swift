@@ -66,7 +66,9 @@ struct AgentNotificationAdapter: ParsableCommand {
            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             // Each CLI uses a different field name for the event type
             let eventKey = obj["hook_event_name"] as? String   // Claude Code
-                        ?? obj["event_type"] as? String        // Gemini CLI
+                        ?? obj["event_type"] as? String        // Gemini CLI (standard hooks)
+                        ?? obj["event"] as? String             // Gemini CLI (standard hooks fallback)
+                        ?? obj["notification_type"] as? String // Gemini CLI (Notification hook)
                         ?? obj["type"] as? String              // Codex CLI
                         ?? ""
             if !eventKey.isEmpty {

@@ -113,6 +113,17 @@ Gemini CLI (`~/.gemini/settings.json`):
           }
         ]
       }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/ABS/PATH/.build/release/agent-notification-adapter --agent gemini"
+          }
+        ]
+      }
     ]
   }
 }
