@@ -9,7 +9,8 @@ extension AgentNotificationAdapter {
         let title = project.isEmpty ? agent : "\(agent) — \(project)"
 
         // Message: prefer the agent's human-readable content over the event key
-        let message = payload["message"] as? String                // Claude Code Notification / Gemini Notification
+        let message = payload["last_assistant_message"] as? String // Claude Code Stop
+            ?? payload["message"] as? String                       // Claude Code Notification / Gemini Notification
             ?? payload["prompt_response"] as? String               // Gemini AfterAgent
             ?? payload["last-assistant-message"] as? String        // Codex CLI
             ?? (eventKey.isEmpty ? "event received" : eventKey)    // fallback
