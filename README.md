@@ -9,7 +9,7 @@ Small Swift CLI that receives hook/notification JSON from AI agent CLIs, pretty-
   - positional argument (Codex)
 - Detects event type from common fields:
   - `hook_event_name` (Claude Code)
-  - `event_type` (Gemini CLI)
+  - `event_type`, `event`, `notification_type` (Gemini CLI)
   - `type` (Codex)
 - Writes formatted output to `stderr`
 - Keeps `stdout` empty (safer for hook systems expecting structured stdout)
@@ -64,7 +64,7 @@ Pass JSON as positional argument:
 
 ```bash
 .build/release/agent-notification-adapter --agent codex \
-  '{"type":"agent-turn-complete","thread_id":"t1"}'
+  '{"type":"agent-turn-complete","thread-id":"t1"}'
 ```
 
 Custom log path:
@@ -97,6 +97,16 @@ Claude Code (`~/.claude/settings.json`):
 ```json
 {
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/ABS/PATH/.build/release/agent-notification-adapter --agent claude"
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "hooks": [
