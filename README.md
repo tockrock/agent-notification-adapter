@@ -138,6 +138,17 @@ Gemini CLI (`~/.gemini/settings.json`):
 ```json
 {
   "hooks": {
+    "BeforeAgent": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/ABS/PATH/.build/release/agent-notification-adapter --agent gemini --remove"
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": ".*",
@@ -169,6 +180,8 @@ Codex CLI (`~/.codex/config.toml`):
 ```toml
 notify = ["/ABS/PATH/.build/release/agent-notification-adapter", "--agent", "codex"]
 ```
+
+> **Note**: Codex only exposes a `notify` hook for `agent-turn-complete`. There is no pre-turn hook, so automatic notification dismissal (`--remove`) is not supported for Codex.
 
 ## Notes
 

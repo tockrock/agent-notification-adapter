@@ -80,6 +80,17 @@ After `swift build -c release`, configure each CLI to call the binary:
 ```json
 {
   "hooks": {
+    "BeforeAgent": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/.build/release/agent-notification-adapter --agent gemini --remove"
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": ".*",
@@ -110,6 +121,8 @@ After `swift build -c release`, configure each CLI to call the binary:
 ```toml
 notify = ["/path/to/.build/release/agent-notification-adapter", "--agent", "codex"]
 ```
+
+> **Note**: Codex only exposes a `notify` hook for `agent-turn-complete`. There is no pre-turn hook, so `--remove` is not supported for Codex.
 
 ## Manual Testing
 
@@ -146,9 +159,13 @@ echo '{"hook_event_name":"Stop"}' \
 echo '{"hook_event_name":"Stop"}' \
   | .build/release/agent-notification-adapter --agent claude --no-notify
 
-# Remove notification when a new prompt is entered (use with PreToolUse hook)
+# Remove Claude notification when a new prompt is entered (use with PreToolUse hook)
 echo '{"hook_event_name":"PreToolUse","session_id":"abc"}' \
   | .build/release/agent-notification-adapter --agent claude --remove
+
+# Remove Gemini notification when a new prompt is entered (use with BeforeAgent hook)
+echo '{"event_type":"BeforeAgent","session_id":"xyz"}' \
+  | .build/release/agent-notification-adapter --agent gemini --remove
 
 # Verify stdout is silent (hooks see empty output)
 stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent test 2>/dev/null)
