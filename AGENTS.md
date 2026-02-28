@@ -59,7 +59,7 @@ Claude Code payloads with `notification_type: idle_prompt` are silently ignored 
   - Message: `last_assistant_message` (Claude Code Stop), `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
   - Group: `session_id` / `thread-id` — replaces previous notification for the same session
 
-CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification).
+CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification), `--remove` (dismiss existing notification for this session).
 
 ## Hook Configuration
 
@@ -69,7 +69,9 @@ After `swift build -c release`, configure each CLI to call the binary:
 ```json
 {
   "hooks": {
-    "Stop": [{ "hooks": [{ "type": "command", "command": "/path/to/.build/release/agent-notification-adapter --agent claude" }] }]
+    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "/path/to/.build/release/agent-notification-adapter --agent claude --remove" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "/path/to/.build/release/agent-notification-adapter --agent claude" }] }],
+    "Notification": [{ "hooks": [{ "type": "command", "command": "/path/to/.build/release/agent-notification-adapter --agent claude" }] }]
   }
 }
 ```
@@ -143,6 +145,10 @@ echo '{"hook_event_name":"Stop"}' \
 # Disable macOS notification
 echo '{"hook_event_name":"Stop"}' \
   | .build/release/agent-notification-adapter --agent claude --no-notify
+
+# Remove notification when a new prompt is entered (use with PreToolUse hook)
+echo '{"hook_event_name":"PreToolUse","session_id":"abc"}' \
+  | .build/release/agent-notification-adapter --agent claude --remove
 
 # Verify stdout is silent (hooks see empty output)
 stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent test 2>/dev/null)

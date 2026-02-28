@@ -41,7 +41,7 @@ Binary path:
 ## CLI Usage
 
 ```bash
-agent-notification-adapter [--agent <name>] [--log <path>] [--no-file] [--no-notify] [json]
+agent-notification-adapter [--agent <name>] [--log <path>] [--no-file] [--no-notify] [--remove] [json]
 ```
 
 Options:
@@ -50,6 +50,7 @@ Options:
 - `--log`, `-l`: log file path (default: `~/.agent-notifications.log`)
 - `--no-file`: disable file logging
 - `--no-notify`: disable macOS notification via `terminal-notifier`
+- `--remove`: dismiss the existing notification for this session instead of posting one
 - `json` argument: raw JSON payload (if omitted, reads from `stdin`)
 
 ## Examples
@@ -98,6 +99,16 @@ Claude Code (`~/.claude/settings.json`):
 ```json
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/ABS/PATH/.build/release/agent-notification-adapter --agent claude --remove"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
