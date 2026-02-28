@@ -48,6 +48,8 @@ The tool acts as a hook/notification receiver for three AI agent CLIs. Each CLI 
 
 The tool reads whichever input is present and pretty-prints the JSON with a header (agent name + timestamp + event type).
 
+Claude Code payloads with `notification_type: idle_prompt` are silently ignored (no output, log entry, or notification).
+
 **Output routing:**
 - **stderr** — formatted output, visible in a terminal without interfering with hook processing
 - **stdout** — intentionally silent; hooks treat empty stdout as "proceed" (Gemini requires stdout to be valid JSON)
@@ -110,6 +112,10 @@ notify = ["/path/to/.build/release/agent-notification-adapter", "--agent", "code
 ## Manual Testing
 
 ```bash
+# Claude Code idle notification — silently ignored
+echo '{"hook_event_name":"Notification","notification_type":"idle_prompt","session_id":"abc"}' \
+  | .build/release/agent-notification-adapter --agent claude
+
 # Claude Code Stop hook — uses last_assistant_message
 echo '{"hook_event_name":"Stop","session_id":"abc","cwd":"/Users/me/my-project","last_assistant_message":"All done."}' \
   | .build/release/agent-notification-adapter --agent claude

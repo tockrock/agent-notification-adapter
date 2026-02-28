@@ -14,6 +14,7 @@ Small Swift CLI that receives hook/notification JSON from AI agent CLIs, pretty-
 - Writes formatted output to `stderr`
 - Keeps `stdout` empty (safer for hook systems expecting structured stdout)
 - Appends logs to `~/.agent-notifications.log` by default
+- Ignores idle Claude Code notifications (`notification_type: idle_prompt`)
 - Sends a macOS notification via `terminal-notifier` (on by default):
   - **Title**: `agent — project` (project derived from `cwd`)
   - **Message**: `last_assistant_message` (Claude Code Stop), `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
