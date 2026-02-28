@@ -7,7 +7,9 @@
       "WebFetch(domain:raw.githubusercontent.com)",
       "Bash(swift build:*)",
       "Bash(swift:*)",
-      "Bash(.build/release/agent-notification-adapter:*)"
+      "Bash(.build/release/agent-notification-adapter:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(curl:*)"
     ]
   }
 }

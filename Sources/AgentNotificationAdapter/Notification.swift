@@ -9,7 +9,7 @@ struct TerminalNotification {
     init(agent: String, payload: any AgentPayload) {
         let cwd = payload.cwd ?? ""
         let project = cwd.isEmpty ? "" : URL(fileURLWithPath: cwd).lastPathComponent
-        title   = project.isEmpty ? agent : "\(agent) — \(project)"
+        title   = project.isEmpty ? agent : "\(agent): \(project)"
         message = payload.notificationMessage
                ?? (payload.eventKey.isEmpty ? "event received" : payload.eventKey)
         group   = payload.sessionId

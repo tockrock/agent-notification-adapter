@@ -55,7 +55,7 @@ Claude Code payloads with `notification_type: idle_prompt` are silently ignored 
 - **stdout** — intentionally silent; hooks treat empty stdout as "proceed" (Gemini requires stdout to be valid JSON)
 - **`~/.agent-notifications.log`** — default log file, always written unless `--no-file` is passed
 - **macOS notification** — sent via `terminal-notifier` (on by default, disable with `--no-notify`):
-  - Title: `agent — project` (last component of `cwd`)
+  - Title: `agent: project` (last component of `cwd`)
   - Message: `last_assistant_message` (Claude Code Stop), `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
   - Group: `session_id` / `thread-id` — replaces previous notification for the same session
 
