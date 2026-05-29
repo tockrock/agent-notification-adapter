@@ -1,12 +1,12 @@
 import Foundation
 
 extension AgentNotificationAdapter {
-    func format(raw: String, dict: [String: Any]?, eventKey: String) -> String {
+    func format(dict: [String: Any]?, eventKey: String) -> String {
         let timestamp = ISO8601DateFormatter().string(from: Date())
         let separator = String(repeating: "═", count: 46)
         let divider   = String(repeating: "─", count: 46)
         let eventHint = eventKey.isEmpty ? "" : "\nevent: \(eventKey)"
-        let pretty = dict.flatMap { prettyPrint($0) } ?? "[PARSE ERROR]\n\(raw)"
+        let pretty = dict.flatMap { prettyPrint($0) } ?? "[PARSE ERROR]"
 
         return """
         \(separator)
