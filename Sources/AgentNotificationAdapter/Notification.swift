@@ -17,7 +17,7 @@ struct TerminalNotification {
 
     static func remove(group: String) async throws {
         _ = try await Subprocess.run(
-            .name("terminal-notifier"),
+            .name("activate-notifier"),
             arguments: Arguments(["-remove", group]),
             output: .discarded,
             error: .discarded
@@ -30,7 +30,7 @@ struct TerminalNotification {
             args += ["-group", group]
         }
         _ = try await Subprocess.run(
-            .name("terminal-notifier"),
+            .name("activate-notifier"),
             arguments: Arguments(args),
             output: .discarded,
             error: .discarded
