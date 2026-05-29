@@ -40,7 +40,8 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
             raw = readStdin()
         }
 
-        let payload = makePayload(agent: agent, from: parseJSON(from: raw) ?? [:])
+        let dict = parseJSON(from: raw)
+        let payload = makePayload(agent: agent, from: dict ?? [:])
 
         if remove {
             if let sessionId = payload.sessionId {
@@ -55,7 +56,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
 
         guard !payload.isIdle else { return }
 
-        let output = format(raw: raw, eventKey: payload.eventKey)
+        let output = format(raw: raw, dict: dict, eventKey: payload.eventKey)
 
         // Write to stderr so it's visible in a terminal without interfering with
         // hook stdout parsing (Gemini requires stdout to be valid JSON only)
