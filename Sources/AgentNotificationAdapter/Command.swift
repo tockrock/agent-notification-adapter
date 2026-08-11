@@ -17,7 +17,7 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
     @Flag(name: .long, help: "Disable writing to the log file")
     var noFile: Bool = false
 
-    @Flag(inversion: .prefixedNo, help: "Send macOS notification via terminal-notifier (default: on)")
+    @Flag(inversion: .prefixedNo, help: "Send macOS notification via activate-notifier (default: on)")
     var notify: Bool = true
 
     @Flag(name: .long, help: "Remove existing notification for this session instead of posting one")

@@ -1,30 +1,28 @@
 # agent-notification-adapter
 
-Small Swift CLI that receives hook/notification JSON from AI agent CLIs, pretty-prints it, and appends it to a log file for side-by-side comparison.
+You start an AI agent task and go do something else. This tool taps you on the shoulder — via a macOS notification — when the agent finishes or needs your attention. It works with Claude Code, Gemini CLI, and Codex CLI simultaneously, normalising their different hook formats into a single notification and log stream.
+
+**The problem it solves**: each AI agent CLI uses its own hook format and delivery mechanism. Without an adapter, you'd need a separate notification script per CLI, and they'd all log to different places. This tool handles all three with one binary, one log file, and one macOS notification centre group per session.
 
 ## What It Does
 
-- Accepts JSON from:
+- Fires a macOS notification (via [`activate-notifier`](https://github.com/nickhoffmann/activate-notifier)) when an agent completes a turn or sends a notification:
+  - **Title**: `agent — project` (project name derived from the working directory)
+  - **Message**: the agent's final response or notification text
+  - **Group**: one notification slot per session — new events replace the previous one rather than stacking up
+- Dismisses the notification automatically when you submit a new prompt (supported for Claude Code and Gemini CLI)
+- Appends a timestamped, pretty-printed log of every event to `~/.agent-notifications.log`
+- Accepts JSON from three different sources:
   - `stdin` (Claude Code, Gemini CLI)
   - positional argument (Codex)
-- Detects event type from common fields:
-  - `hook_event_name` (Claude Code)
-  - `event_type`, `event`, `notification_type` (Gemini CLI)
-  - `type` (Codex)
-- Writes formatted output to `stderr`
-- Keeps `stdout` empty (safer for hook systems expecting structured stdout)
-- Appends logs to `~/.agent-notifications.log` by default
-- Ignores idle Claude Code notifications (`notification_type: idle_prompt`)
-- Sends a macOS notification via `terminal-notifier` (on by default):
-  - **Title**: `agent — project` (project derived from `cwd`)
-  - **Message**: `last_assistant_message` (Claude Code Stop), `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
-  - **Group**: session ID, so each session's notification replaces the previous one
+- Keeps `stdout` silent so hook systems that expect empty or structured stdout continue to work
+- Silently ignores idle Claude Code prompts (`notification_type: idle_prompt`) to avoid noise
 
 ## Requirements
 
 - macOS 13+
 - Swift 6.1+
-- [`terminal-notifier`](https://github.com/julienXX/terminal-notifier) on `PATH` (e.g. `brew install terminal-notifier`)
+- [`activate-notifier`](https://github.com/nickhoffmann/activate-notifier) on `PATH`
 
 ## Build
 
@@ -49,7 +47,7 @@ Options:
 - `--agent`, `-a`: agent label in output (default: `unknown`)
 - `--log`, `-l`: log file path (default: `~/.agent-notifications.log`)
 - `--no-file`: disable file logging
-- `--no-notify`: disable macOS notification via `terminal-notifier`
+- `--no-notify`: disable macOS notification via `activate-notifier`
 - `--remove`: dismiss the existing notification for this session instead of posting one
 - `json` argument: raw JSON payload (if omitted, reads from `stdin`)
 
@@ -187,4 +185,4 @@ notify = ["/ABS/PATH/.build/release/agent-notification-adapter", "--agent", "cod
 
 - If input JSON cannot be parsed, the raw payload is still included with a `[PARSE ERROR]` marker.
 - Log writes are append-only.
-- `terminal-notifier` is looked up via `PATH`. Hooks may run with a minimal environment, so ensure `PATH` includes the Homebrew bin directory (e.g. `/opt/homebrew/bin`) or install `terminal-notifier` system-wide.
+- `activate-notifier` is looked up via `PATH`. Hooks may run with a minimal environment, so ensure `PATH` includes the directory where `activate-notifier` is installed.
