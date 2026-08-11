@@ -6,7 +6,7 @@ You start an AI agent task and go do something else. This tool taps you on the s
 
 ## What It Does
 
-- Fires a macOS notification (via [`activate-notifier`](https://github.com/nickhoffmann/activate-notifier)) when an agent completes a turn or sends a notification:
+- Fires a macOS notification (via [`activate-notifier`](https://github.com/tockrock/activate-notifier)) when an agent completes a turn or sends a notification:
   - **Title**: `agent — project` (project name derived from the working directory)
   - **Message**: the agent's final response or notification text
   - **Group**: one notification slot per session — new events replace the previous one rather than stacking up
@@ -22,7 +22,7 @@ You start an AI agent task and go do something else. This tool taps you on the s
 
 - macOS 13+
 - Swift 6.1+
-- [`activate-notifier`](https://github.com/nickhoffmann/activate-notifier) on `PATH`
+- [`activate-notifier`](https://github.com/tockrock/activate-notifier) on `PATH`
 
 ## Build
 
