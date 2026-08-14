@@ -59,7 +59,7 @@ Claude Code payloads with `notification_type: idle_prompt` are silently ignored 
   - Message: `last_assistant_message` (Claude Code Stop), `message` (Claude/Gemini Notification), `prompt_response` (Gemini AfterAgent), `last-assistant-message` (Codex), or event key as fallback
   - Group: `session_id` / `thread-id` — replaces previous notification for the same session
 
-CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification), `--remove` (dismiss existing notification for this session).
+CLI flags: `--agent <name>`, `--log <path>` (override default log path), `--no-file` (disable logging), `--no-notify` (disable macOS notification), `--remove` (dismiss existing notification for this session), `--sound <name>` (sound to play with the notification; default `Blow` — pass `default` for the system notification sound, or any name from System Settings > Sound).
 
 ## Hook Configuration
 

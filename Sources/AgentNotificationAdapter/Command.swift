@@ -23,6 +23,9 @@ struct AgentNotificationAdapter: AsyncParsableCommand {
     @Flag(name: .long, help: "Remove existing notification for this session instead of posting one")
     var remove: Bool = false
 
+    @Option(name: .long, help: "Sound to play with the notification ('default' for the system notification sound, or a name from System Settings > Sound)")
+    var sound: String = "Blow"
+
     @Argument(help: "JSON payload (if omitted, reads from stdin — used by Claude Code and Gemini CLI)")
     var json: String?
 

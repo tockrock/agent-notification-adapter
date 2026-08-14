@@ -5,14 +5,16 @@ struct TerminalNotification {
     let title: String
     let message: String
     let group: String?
+    let sound: String
 
-    init(agent: String, payload: any AgentPayload) {
+    init(agent: String, payload: any AgentPayload, sound: String) {
         let cwd = payload.cwd ?? ""
         let project = cwd.isEmpty ? "" : URL(fileURLWithPath: cwd).lastPathComponent
         title   = project.isEmpty ? agent : "\(agent): \(project)"
         message = payload.notificationMessage
                ?? (payload.eventKey.isEmpty ? "event received" : payload.eventKey)
         group   = payload.sessionId
+        self.sound = sound
     }
 
     static func remove(group: String) async throws {
@@ -25,7 +27,7 @@ struct TerminalNotification {
     }
 
     func send() async throws {
-        var args = ["-title", title, "-message", message]
+        var args = ["-title", title, "-message", message, "-sound", sound]
         if let group {
             args += ["-group", group]
         }
@@ -41,7 +43,7 @@ struct TerminalNotification {
 extension AgentNotificationAdapter {
     func sendNotification(payload: any AgentPayload) async {
         do {
-            try await TerminalNotification(agent: agent.rawValue, payload: payload).send()
+            try await TerminalNotification(agent: agent.rawValue, payload: payload, sound: sound).send()
         } catch {
             fputs("[\(agent.rawValue)] notification error: \(error)\n", stderr)
         }
