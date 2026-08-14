@@ -171,3 +171,7 @@ echo '{"event_type":"BeforeAgent","session_id":"xyz"}' \
 stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent claude 2>/dev/null)
 echo "stdout: '${stdout}'"  # should print: stdout: ''
 ```
+
+## Future Work
+
+- **Config file for defaults**: Support a project config file (e.g. `~/.agent-notification-adapter.json`) so users can set a default `sound` (and potentially other defaults like `log` path) without passing CLI flags each time or editing the hardcoded default in `Command.swift`. CLI flags should still override any config file value.
