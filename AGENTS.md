@@ -172,6 +172,13 @@ stdout=$(echo '{}' | .build/release/agent-notification-adapter --agent claude 2>
 echo "stdout: '${stdout}'"  # should print: stdout: ''
 ```
 
+## CI & Release
+
+- `.github/workflows/ci.yml` — builds and tests on pull requests (and pushes to non-`main` branches) via `swift build` + `swift test`.
+- `.github/workflows/release.yml` — on every push to `main` (except doc-only changes), runs tests, builds a universal (arm64 + x86_64) release binary via `swift build -c release --arch arm64 --arch x86_64`, tags the repo with the next plain integer version (`v1`, `v2`, `v3`, ...  — not semver), and publishes a GitHub Release with the binary tarball attached and auto-generated release notes (`gh release create --generate-notes`). No manual version bumps or release notes required.
+- Each release's job summary includes the tarball's SHA256, for use in a future Homebrew formula.
+
 ## Future Work
 
 - **Config file for defaults**: Support a project config file (e.g. `~/.agent-notification-adapter.json`) so users can set a default `sound` (and potentially other defaults like `log` path) without passing CLI flags each time or editing the hardcoded default in `Command.swift`. CLI flags should still override any config file value.
+- **Homebrew tap formula**: Once a personal tap repo exists, add `Formula/agent-notification-adapter.rb` pointing at the release workflow's tarball (`.../releases/download/vN/agent-notification-adapter-vN-macos.tar.gz`) with the SHA256 from that release's job summary. Since the binary is universal, one URL/checksum covers both Apple Silicon and Intel Macs — no arch-conditional formula logic needed.

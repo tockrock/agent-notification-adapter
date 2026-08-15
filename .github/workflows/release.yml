@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "CLAUDE.md"
+      - ".github/**"
+      - "LICENSE*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test
+        run: swift test
+
+      - name: Compute next version
+        id: version
+        run: |
+          latest=$(git tag -l 'v[0-9]*' | sed 's/^v//' | sort -n | tail -1)
+          next=$(( ${latest:-0} + 1 ))
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Build universal release binary
+        run: swift build -c release --arch arm64 --arch x86_64
+
+      - name: Package
+        id: package
+        run: |
+          version="v${{ steps.version.outputs.next }}"
+          archive="agent-notification-adapter-${version}-macos.tar.gz"
+          tar -czf "$archive" -C .build/apple/Products/Release agent-notification-adapter
+          checksum=$(shasum -a 256 "$archive" | awk '{print $1}')
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Release v${{ steps.version.outputs.next }}"
+            echo ""
+            echo "SHA256: \`$checksum\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag
+        run: |
+          version="v${{ steps.version.outputs.next }}"
+          git tag "$version"
+          git push origin "$version"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v${{ steps.version.outputs.next }}"
+          gh release create "$version" "${{ steps.package.outputs.archive }}" \
+            --title "$version" \
+            --generate-notes
